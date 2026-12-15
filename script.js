@@ -1,11 +1,13 @@
 let current = document.querySelector('.current');
 let answer = document.querySelector('.answer');
-let buttons = document.querySelectorAll('button');
-let erasebtn = document.querySelector('#erase');
+let buttons = document.querySelectorAll('.keypad-btns button'); // only the calculator keys
 let clearbtn = document.querySelector('#clear');
-let evaluate = document.querySelector('#evaluate');
+let historyEl = document.querySelector('#history');
+let themeBtn = document.querySelector('#theme');
 
 let realTimeValue = []
+let justEvaluated = false;
+const operators = ['+', '-', 'x', '/', '%'];
 
 function solve() {
     try {
@@ -31,17 +33,20 @@ function addToHistory(expression, result) {
 }
 
 clearbtn.addEventListener("click", () => {
-    realTimeValue = [' '];
+    realTimeValue = [];
+    justEvaluated = false;
+    current.innerHTML = '';
     answer.innerHTML = 0;
     current.className = 'current'
     answer.className ='answer';
-    answer.style.color = " rgba(150, 150, 150, 0,87)";
 })
 
 buttons.forEach((btn) => {
     btn.addEventListener("click", () => {
+        if(btn.id.match('clear')) return;
+
         if(btn.id.match('evaluate')) {
-            if(justEvaluated || realTimeValue.lenght === 0)
+            if(justEvaluated || realTimeValue.length === 0)
                 return;
             let result = solve();
             if(typeof result == "undefined") result = 0;
@@ -55,17 +60,16 @@ buttons.forEach((btn) => {
 
         if(justEvaluated) {
             if(!btn.id.match('erase')) {
-                realTimeValue = operators.includes(btn.value) ? [asyncWrapProviders.innerHTML] : {};
+                realTimeValue = operators.includes(btn.value) ? [answer.innerHTML] : [];
             }
             justEvaluated = false;
             current.classList.remove('answerScreen');
             answer.classList.remove('currentInput');
         }
-        if(btn.id.match('clear')) return;
 
         if(!btn.id.match('erase')) {
-            realTimeValue.push(btn.value) 
-            current.innerHTML = realTimeValue.join(' ');
+            realTimeValue.push(btn.value)
+            current.innerHTML = realTimeValue.join('');
 
             if(btn.classList.contains('num_btn')) {
                 answer.innerHTML = solve();
@@ -73,7 +77,7 @@ buttons.forEach((btn) => {
         }
         if(btn.id.match('erase')) {
             realTimeValue.pop();
-            current.innerHTML = realTimeValue.join(' ');
+            current.innerHTML = realTimeValue.join('');
             answer.innerHTML = solve();
         }
 
@@ -87,13 +91,23 @@ buttons.forEach((btn) => {
 
 document.addEventListener('keydown', (e) => {
     if(e.ctrlKey || e.metaKey) return;
-    const ids ={Enter: 'evaluate', '=': 'evaulate', Backspace: 'erase', Escape: 'clear', Delete: 'clear'};
-    const value = e.key === '*' ? 'x' : e.key;
+    const ids ={Enter: 'evaluate', '=': 'evaluate', Backspace: 'erase', Escape: 'clear', Delete: 'clear'};
+    const value = (e.key === '*' || e.key === 'X') ? 'x' : e.key;
     const btn = ids[e.key]
     ? document.getElementById(ids[e.key])
-    :[...buttons].find((b) => b.value === value);
+    :[...buttons].find((b) => b.value === value && b.value !== '');
     if(btn) {
         e.preventDefault();
         btn.click();
     }
+});
+
+//color modes
+if(localStorage.getItem('theme') === 'light') {
+    document.body.classList.add('light');
+}
+themeBtn.addEventListener('click', () => {
+    let isLight = document.body.classList.toggle('light');
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    themeBtn.blur();
 })
