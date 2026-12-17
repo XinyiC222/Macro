@@ -183,3 +183,7 @@ body.light #theme {
         background-color: #ffffff;
     }
 }
+
+body.light {
+    background-color: #ffffff;
+}
