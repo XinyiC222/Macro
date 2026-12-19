@@ -10,7 +10,7 @@ A simple stylish modern calculator with light/dark mode. It can do simple calcul
 - light/dark theme
 - can carry on from answer or start new sum(after =)
 
-# planned features(coming soon)
+# (coming soon)
 - vibration
 - keep screen awake
 - custom colors
@@ -21,7 +21,7 @@ A simple stylish modern calculator with light/dark mode. It can do simple calcul
 - vanilla Javascript
 - localStorage for the theme
 
-# planned stack
+# planned stack (comming soon)
 - Clipboard API
 - Vibration
 - Wake Lock APIs
